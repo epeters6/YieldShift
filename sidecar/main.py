@@ -4,9 +4,11 @@ import time
 import logging
 import asyncio
 from contextlib import asynccontextmanager
-from routers import health, ionet
+from routers import health, ionet, nosana, summary
 from db.database import init_db
 from services.ionet_service import IoNetPollingService
+from services.sol_price_service import SolPriceService
+from services.nosana_service import NosanaPollingService
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -17,17 +19,27 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing database...")
     await init_db()
     
+    logger.info("Starting sol price service...")
+    sol_price_service = SolPriceService()
+    app.state.sol_price_service = sol_price_service
+
     logger.info("Starting io.net polling service...")
     ionet_service = IoNetPollingService()
     app.state.ionet_service = ionet_service
     
-    # Start background polling task
-    polling_task = asyncio.create_task(ionet_service.start_polling())
+    logger.info("Starting Nosana polling service...")
+    nosana_service = NosanaPollingService(sol_price_service)
+    app.state.nosana_service = nosana_service
+    
+    # Start background polling tasks
+    ionet_task = asyncio.create_task(ionet_service.start_polling())
+    nosana_task = asyncio.create_task(nosana_service.start_polling())
     
     yield
     
     # Shutdown
-    polling_task.cancel()
+    ionet_task.cancel()
+    nosana_task.cancel()
     logger.info("Shutting down...")
 
 app = FastAPI(title="YieldShift Sidecar", version="0.1.0", lifespan=lifespan)
@@ -50,6 +62,8 @@ async def log_requests(request: Request, call_next):
 
 app.include_router(health.router)
 app.include_router(ionet.router, tags=["io.net"])
+app.include_router(nosana.router, tags=["nosana"])
+app.include_router(summary.router, tags=["summary"])
 
 if __name__ == "__main__":
     import uvicorn

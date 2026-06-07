@@ -1,6 +1,14 @@
 from pydantic import BaseModel
 from datetime import datetime
 
+class NosanaNetworkStats(BaseModel):
+    protocol: str = 'nosana'
+    job_price_usd_per_hour: float
+    active_job_count: int
+    market_queue_depth: int
+    sol_price_usd: float
+    fetched_at: datetime
+
 class IoNetNetworkStats(BaseModel):
     protocol: str = 'ionet'
     avg_gpu_price_per_hour_usd: float
