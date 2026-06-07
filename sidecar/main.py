@@ -2,12 +2,35 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 import time
 import logging
-from routers import health
+import asyncio
+from contextlib import asynccontextmanager
+from routers import health, ionet
+from db.database import init_db
+from services.ionet_service import IoNetPollingService
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="YieldShift Sidecar", version="0.1.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    logger.info("Initializing database...")
+    await init_db()
+    
+    logger.info("Starting io.net polling service...")
+    ionet_service = IoNetPollingService()
+    app.state.ionet_service = ionet_service
+    
+    # Start background polling task
+    polling_task = asyncio.create_task(ionet_service.start_polling())
+    
+    yield
+    
+    # Shutdown
+    polling_task.cancel()
+    logger.info("Shutting down...")
+
+app = FastAPI(title="YieldShift Sidecar", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -26,6 +49,7 @@ async def log_requests(request: Request, call_next):
     return response
 
 app.include_router(health.router)
+app.include_router(ionet.router, tags=["io.net"])
 
 if __name__ == "__main__":
     import uvicorn

@@ -30,7 +30,7 @@
     }
   },
   "plugins": {
-    "autostart": {},
+    "autostart": null,
     "shell": {}
   },
   "bundle": {

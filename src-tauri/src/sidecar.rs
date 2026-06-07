@@ -24,7 +24,7 @@ impl SidecarManager {
         let mut retries = 0;
         loop {
             let child = Command::new("python")
-                .arg("sidecar/main.py")
+                .arg("../sidecar/main.py")
                 .kill_on_drop(true)
                 .spawn();
 
