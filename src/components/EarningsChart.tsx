@@ -1,0 +1,82 @@
+import React from 'react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts';
+import type { EarningsHistoryItem } from '../types/yield';
+
+interface EarningsChartProps {
+  history: EarningsHistoryItem[];
+}
+
+export const EarningsChart: React.FC<EarningsChartProps> = ({ history }) => {
+  if (!history || history.length === 0) {
+    return (
+      <section className="chart-container">
+        <div className="chart-header">Earnings Rate ($/hr)</div>
+        <div className="flex gap-4 mb-4 text-xs font-data-sm">
+          <div className="flex items-center gap-2"><div className="w-3 h-3 bg-[#22D3EE] rounded-sm"></div> <span className="text-text-secondary">io.net</span></div>
+          <div className="flex items-center gap-2"><div className="w-3 h-3 bg-[#818CF8] rounded-sm"></div> <span className="text-text-secondary">Nosana</span></div>
+        </div>
+        <div className="flex-1 flex items-center justify-center text-text-secondary font-body-sm">
+          Collecting data — chart available after first poll cycle
+        </div>
+      </section>
+    );
+  }
+
+  // Format data for Recharts
+  const chartDataMap = new Map<string, any>();
+  
+  [...history].reverse().forEach(item => {
+    const date = new Date(item.fetched_at);
+    const timeKey = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+    
+    if (!chartDataMap.has(timeKey)) {
+      chartDataMap.set(timeKey, { time: timeKey });
+    }
+    
+    const entry = chartDataMap.get(timeKey);
+    if (item.protocol === 'ionet') {
+      entry.ionet = item.rate_usd_hr;
+    } else if (item.protocol === 'nosana') {
+      entry.nosana = item.rate_usd_hr;
+    }
+  });
+
+  const chartData = Array.from(chartDataMap.values());
+
+  return (
+    <section className="chart-container flex flex-col">
+      <div className="chart-header">Earnings Rate ($/hr)</div>
+      <div className="flex gap-4 mb-4 text-xs font-data-sm">
+        <div className="flex items-center gap-2"><div className="w-3 h-3 bg-[#22D3EE] rounded-sm"></div> <span className="text-text-secondary">io.net</span></div>
+        <div className="flex items-center gap-2"><div className="w-3 h-3 bg-[#818CF8] rounded-sm"></div> <span className="text-text-secondary">Nosana</span></div>
+      </div>
+      <div className="flex-1 min-h-0 relative">
+        <div className="absolute inset-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={chartData} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(30, 58, 95, 0.5)" vertical={false} />
+              <XAxis 
+                dataKey="time" 
+                stroke="#94A3B8" 
+                fontSize={10} 
+                tickLine={false}
+                axisLine={false}
+                fontFamily="'JetBrains Mono', monospace"
+              />
+              <YAxis 
+                stroke="#94A3B8" 
+                fontSize={10} 
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={(val) => val.toFixed(2)}
+                fontFamily="'JetBrains Mono', monospace"
+              />
+              <Line type="monotone" dataKey="ionet" stroke="#22D3EE" strokeWidth={2} dot={false} isAnimationActive={false} />
+              <Line type="monotone" dataKey="nosana" stroke="#818CF8" strokeWidth={2} dot={false} isAnimationActive={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </section>
+  );
+};
