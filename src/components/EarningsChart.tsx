@@ -9,7 +9,7 @@ interface EarningsChartProps {
 export const EarningsChart: React.FC<EarningsChartProps> = ({ history }) => {
   if (!history || history.length === 0) {
     return (
-      <section className="chart-container">
+      <section className="chart-container flex flex-col">
         <div className="chart-header">Earnings Rate ($/hr)</div>
         <div className="flex gap-4 mb-4 text-xs font-data-sm">
           <div className="flex items-center gap-2"><div className="w-3 h-3 bg-[#22D3EE] rounded-sm"></div> <span className="text-text-secondary">io.net</span></div>
@@ -22,18 +22,24 @@ export const EarningsChart: React.FC<EarningsChartProps> = ({ history }) => {
     );
   }
 
+  const formatTime = (timestamp: string) => {
+    const date = new Date(timestamp);
+    if (isNaN(date.getTime())) return "00:00";
+    return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+  };
+
   // Format data for Recharts
   const chartDataMap = new Map<string, any>();
   
   [...history].reverse().forEach(item => {
-    const date = new Date(item.fetched_at);
-    const timeKey = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+    const timeKey = item.fetched_at; 
+    const groupKey = formatTime(item.fetched_at);
     
-    if (!chartDataMap.has(timeKey)) {
-      chartDataMap.set(timeKey, { time: timeKey });
+    if (!chartDataMap.has(groupKey)) {
+      chartDataMap.set(groupKey, { time: timeKey });
     }
     
-    const entry = chartDataMap.get(timeKey);
+    const entry = chartDataMap.get(groupKey);
     if (item.protocol === 'ionet') {
       entry.ionet = item.rate_usd_hr;
     } else if (item.protocol === 'nosana') {
@@ -61,6 +67,7 @@ export const EarningsChart: React.FC<EarningsChartProps> = ({ history }) => {
                 fontSize={10} 
                 tickLine={false}
                 axisLine={false}
+                tickFormatter={formatTime}
                 fontFamily="'JetBrains Mono', monospace"
               />
               <YAxis 
@@ -76,6 +83,11 @@ export const EarningsChart: React.FC<EarningsChartProps> = ({ history }) => {
             </LineChart>
           </ResponsiveContainer>
         </div>
+        {history.length > 0 && history.length < 3 && (
+          <div className="absolute inset-0 flex items-center justify-center bg-[#1E293B]/80 text-text-secondary font-body-sm z-10 backdrop-blur-[1px]">
+            Collecting data — check back after a few poll cycles
+          </div>
+        )}
       </div>
     </section>
   );

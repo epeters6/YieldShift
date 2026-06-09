@@ -1,73 +1,73 @@
-# React + TypeScript + Vite
+# ⚡ YieldShift — Automatic DePIN Yield Optimizer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+YieldShift is an autonomous yield optimizer for Decentralized Physical Infrastructure Networks (DePIN). It continuously monitors your hardware and polls network earnings rates across multiple protocols, effortlessly bridging and redeploying resources to the most profitable queue in real-time.
 
-Currently, two official plugins are available:
+### Security Model
+YieldShift is built for maximum security and user sovereignty:
+- **Non-custodial design:** YieldShift never takes custody of your funds or hardware.
+- **Local-only storage:** All historical earnings and telemetry data are saved to a local SQLite database on your machine.
+- **No telemetry:** The app does not phone home to any central servers.
+- **Open-source Rust core:** Built on the secure Tauri framework.
+- **Private keys:** Your private keys never leave your local wallet environment.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Supported Protocols
+| Protocol | Status |
+|----------|--------|
+| io.net   | ✅     |
+| Nosana   | ✅     |
+| Akash    | (v2)   |
+| Filecoin | (v2)   |
+| Render   | (v2)   |
 
-## React Compiler
+## Installation
+*(Download links for Windows, macOS, and Linux will be available upon the v0.1.0 release)*
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Architecture
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
++-------------------------------------------------------+
+|  System D: React Frontend (Tauri Dashboard)           |
++-------------------------------------------------------+
+                           |
+                     HTTP Polling (localhost:8008)
+                           v
++-------------------------------------------------------+
+|  System C: Python FastAPI Sidecar                     |
+|  - SQLite Persistence                                 |
+|  - Background Job Polling                             |
++-------------------------------------------------------+
+         |                                     |
+   API Polling                           RPC Polling
+         v                                     v
++------------------+                 +------------------+
+|  System A: io.net|                 | System B: Nosana |
++------------------+                 +------------------+
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Development Setup
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+> [!WARNING]
+> **CRITICAL: Sidecar Build Order**  
+> The Python sidecar binary **MUST** be built BEFORE running the Tauri build. If you skip Step 1, Tauri will fail to bundle the external binary.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+1. **Build the Python Sidecar**  
+   PyInstaller is used to package the Python backend into a single executable.
+   - **Windows:** Run `cd sidecar && .\build.ps1`
+   - **macOS/Linux:** Run `cd sidecar && ./build.sh`
+
+2. **Install Node Dependencies**
+   ```bash
+   pnpm install
+   ```
+
+3. **Start the Development Environment**
+   YieldShift uses Tauri's debug assertions to automatically launch the raw python script during development, bypassing the PyInstaller binary for fast iteration!
+   ```bash
+   pnpm tauri dev
+   ```
+
+## Contributing
+Pull requests and issues are welcome! Please ensure you test changes across both the React frontend and the Python sidecar.
+
+## License
+MIT License
