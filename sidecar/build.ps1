@@ -1,7 +1,8 @@
 $ErrorActionPreference = "Stop"
 
-Write-Host "Installing pyinstaller..."
+Write-Host "Installing pyinstaller and dependencies..."
 python -m pip install pyinstaller
+python -m pip install -r requirements.txt
 
 Write-Host "Building YieldShift sidecar..."
 python -m PyInstaller --onefile --name yieldshift-sidecar main.py

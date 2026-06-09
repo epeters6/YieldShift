@@ -31,7 +31,7 @@ jobs:
           .\build.ps1
 
       - name: Install dependencies
-        run: corepack enable && pnpm install
+        run: npm install -g pnpm && pnpm install
 
       - name: Build Tauri App
         run: pnpm tauri build
@@ -73,7 +73,7 @@ jobs:
           ./build.sh
 
       - name: Install dependencies
-        run: corepack enable && pnpm install
+        run: npm install -g pnpm && pnpm install
 
       - name: Build Tauri App
         run: pnpm tauri build
@@ -120,7 +120,7 @@ jobs:
           ./build.sh
 
       - name: Install dependencies
-        run: corepack enable && pnpm install
+        run: npm install -g pnpm && pnpm install
 
       - name: Build Tauri App
         run: pnpm tauri build

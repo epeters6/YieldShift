@@ -1,8 +1,9 @@
 #!/bin/bash
 set -e
 
-echo "Installing pyinstaller..."
+echo "Installing pyinstaller and dependencies..."
 python -m pip install pyinstaller
+python -m pip install -r requirements.txt
 
 echo "Building YieldShift sidecar..."
 python -m PyInstaller --onefile --name yieldshift-sidecar main.py
